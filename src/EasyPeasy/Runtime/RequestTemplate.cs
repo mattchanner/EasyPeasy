@@ -20,16 +20,22 @@ public sealed class RequestTemplate
     /// <param name="contentType">The media type of the body, or <see langword="null"/> for the default.</param>
     /// <param name="headers">Fixed headers to send, in order. Later entries replace earlier ones with the same name.</param>
     /// <param name="isMultipart">Whether form fields are sent as <c>multipart/form-data</c>.</param>
+    /// <param name="timeout">How long a call may take, or <see langword="null"/> for no limit beyond <see cref="HttpClient.Timeout"/>.</param>
     public RequestTemplate(
         HttpMethod method,
         string path,
         string? accept = null,
         string? contentType = null,
         IReadOnlyList<KeyValuePair<string, string>>? headers = null,
-        bool isMultipart = false)
+        bool isMultipart = false,
+        TimeSpan? timeout = null)
     {
         ArgumentNullException.ThrowIfNull(method);
         ArgumentNullException.ThrowIfNull(path);
+        if (timeout is { } value)
+        {
+            ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(value, TimeSpan.Zero, nameof(timeout));
+        }
 
         Method = method;
         Path = path;
@@ -37,6 +43,7 @@ public sealed class RequestTemplate
         ContentType = contentType;
         Headers = headers ?? [];
         IsMultipart = isMultipart;
+        Timeout = timeout;
         segments = Parse(path.TrimStart('/'));
     }
 
@@ -57,6 +64,9 @@ public sealed class RequestTemplate
 
     /// <summary>Gets a value indicating whether form fields are sent as <c>multipart/form-data</c>.</summary>
     public bool IsMultipart { get; }
+
+    /// <summary>Gets how long a call may take, or <see langword="null"/> for no limit beyond <see cref="HttpClient.Timeout"/>.</summary>
+    public TimeSpan? Timeout { get; }
 
     internal void AppendPath(StringBuilder builder, Dictionary<string, string>? values)
     {

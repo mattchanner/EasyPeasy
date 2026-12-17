@@ -59,7 +59,7 @@ internal static class Diagnostics
     public static readonly DiagnosticDescriptor MultipleBindings = Error(
         "EP0011",
         "Parameter has more than one binding attribute",
-        "Parameter '{0}' of '{1}' has more than one of [PathParam], [QueryParam], [HeaderParam], [FormParam] and [Body]");
+        "Parameter '{0}' of '{1}' has more than one of [PathParam], [QueryParam], [QueryObject], [HeaderParam], [FormParam] and [Body]");
 
     public static readonly DiagnosticDescriptor InaccessibleInterface = Error(
         "EP0012",
@@ -75,6 +75,16 @@ internal static class Diagnostics
         "EP0014",
         "More than one CancellationToken parameter",
         "Method '{0}' has more than one CancellationToken parameter");
+
+    public static readonly DiagnosticDescriptor InvalidTimeout = Error(
+        "EP0015",
+        "Timeout must be greater than zero",
+        "[Timeout] on '{0}' is {1} seconds; a timeout must be a finite number of seconds greater than zero");
+
+    public static readonly DiagnosticDescriptor EmptyQueryObject = Error(
+        "EP0016",
+        "Query object has no readable properties",
+        "Parameter '{0}' of '{1}' has [QueryObject], but its type '{2}' has no public readable properties to send. Use [QueryParam] for a single value.");
 
     private static DiagnosticDescriptor Error(string id, string title, string message) =>
         new(id, title, message, Category, DiagnosticSeverity.Error, isEnabledByDefault: true);

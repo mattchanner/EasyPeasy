@@ -1,5 +1,6 @@
 using System.Collections;
 using System.ComponentModel;
+using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Runtime.CompilerServices;
@@ -105,11 +106,14 @@ public sealed class RequestBuilder
     /// <summary>Sends the request and throws <see cref="ApiException"/> for an unsuccessful status code.</summary>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>A task that completes when the response has been received.</returns>
-    public async Task SendAsync(CancellationToken cancellationToken)
-    {
-        using var response = await SendCoreAsync(cancellationToken).ConfigureAwait(false);
-        await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
-    }
+    public Task SendAsync(CancellationToken cancellationToken) =>
+        template.Timeout is null
+            ? SendWithoutResultCoreAsync(cancellationToken)
+            : WithTimeoutAsync(static async (builder, token) =>
+            {
+                await builder.SendWithoutResultCoreAsync(token).ConfigureAwait(false);
+                return true;
+            }, cancellationToken);
 
     /// <summary>
     /// Sends the request and reads the response as <typeparamref name="T"/>. <see cref="HttpResponseMessage"/> is
@@ -118,7 +122,101 @@ public sealed class RequestBuilder
     /// <typeparam name="T">The result type.</typeparam>
     /// <param name="cancellationToken">Cancels the request.</param>
     /// <returns>The result.</returns>
-    public async Task<T> SendAsync<T>(CancellationToken cancellationToken)
+    public Task<T> SendAsync<T>(CancellationToken cancellationToken) =>
+        template.Timeout is null
+            ? SendCoreAsync<T>(cancellationToken)
+            : WithTimeoutAsync(static (builder, token) => builder.SendCoreAsync<T>(token), cancellationToken);
+
+    /// <summary>Sends the request and reports the status without throwing for unsuccessful status codes.</summary>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The response.</returns>
+    public Task<ApiResponse> SendForApiResponseAsync(CancellationToken cancellationToken) =>
+        template.Timeout is null
+            ? SendForApiResponseCoreAsync(cancellationToken)
+            : WithTimeoutAsync(static (builder, token) => builder.SendForApiResponseCoreAsync(token), cancellationToken);
+
+    /// <summary>Sends the request and reads the content, without throwing for unsuccessful status codes.</summary>
+    /// <typeparam name="T">The content type.</typeparam>
+    /// <param name="cancellationToken">Cancels the request.</param>
+    /// <returns>The response.</returns>
+    public Task<ApiResponse<T>> SendForApiResponseAsync<T>(CancellationToken cancellationToken) =>
+        template.Timeout is null
+            ? SendForApiResponseCoreAsync<T>(cancellationToken)
+            : WithTimeoutAsync(static (builder, token) => builder.SendForApiResponseCoreAsync<T>(token), cancellationToken);
+
+    /// <summary>Sends the request and reads items from the response as they arrive.</summary>
+    /// <typeparam name="T">The item type.</typeparam>
+    /// <param name="cancellationToken">Cancels the request and the enumeration.</param>
+    /// <returns>The items.</returns>
+    public IAsyncEnumerable<T> StreamAsync<T>(CancellationToken cancellationToken) =>
+        template.Timeout is { } timeout
+            ? StreamWithTimeoutAsync<T>(timeout, cancellationToken)
+            : StreamCoreAsync<T>(cancellationToken);
+
+    private async Task<TResult> WithTimeoutAsync<TResult>(
+        Func<RequestBuilder, CancellationToken, Task<TResult>> operation,
+        CancellationToken cancellationToken)
+    {
+        var timeout = template.Timeout!.Value;
+        using var source = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        source.CancelAfter(timeout);
+        try
+        {
+            return await operation(this, source.Token).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException exception) when (source.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+        {
+            throw TimeoutError(timeout, exception);
+        }
+    }
+
+    private async IAsyncEnumerable<T> StreamWithTimeoutAsync<T>(
+        TimeSpan timeout,
+        [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        using var source = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        source.CancelAfter(timeout);
+        var items = StreamCoreAsync<T>(source.Token).GetAsyncEnumerator(source.Token);
+        await using (items.ConfigureAwait(false))
+        {
+            while (true)
+            {
+                bool moved;
+                try
+                {
+                    moved = await items.MoveNextAsync().ConfigureAwait(false);
+                }
+                catch (OperationCanceledException exception) when (source.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+                {
+                    throw TimeoutError(timeout, exception);
+                }
+
+                if (!moved)
+                {
+                    yield break;
+                }
+
+                yield return items.Current;
+            }
+        }
+    }
+
+    // The same exception HttpClient throws when HttpClient.Timeout elapses.
+    private static TaskCanceledException TimeoutError(TimeSpan timeout, Exception inner)
+    {
+        string message = string.Create(
+            CultureInfo.InvariantCulture,
+            $"The request was canceled because the method's timeout of {timeout.TotalSeconds} seconds elapsed.");
+        return new TaskCanceledException(message, new TimeoutException(inner.Message, inner));
+    }
+
+    private async Task SendWithoutResultCoreAsync(CancellationToken cancellationToken)
+    {
+        using var response = await SendCoreAsync(cancellationToken).ConfigureAwait(false);
+        await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
+    }
+
+    private async Task<T> SendCoreAsync<T>(CancellationToken cancellationToken)
     {
         var response = await SendCoreAsync(cancellationToken).ConfigureAwait(false);
         if (typeof(T) == typeof(HttpResponseMessage))
@@ -147,10 +245,7 @@ public sealed class RequestBuilder
         }
     }
 
-    /// <summary>Sends the request and reports the status without throwing for unsuccessful status codes.</summary>
-    /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>The response.</returns>
-    public async Task<ApiResponse> SendForApiResponseAsync(CancellationToken cancellationToken)
+    private async Task<ApiResponse> SendForApiResponseCoreAsync(CancellationToken cancellationToken)
     {
         using var response = await SendCoreAsync(cancellationToken).ConfigureAwait(false);
         var error = response.IsSuccessStatusCode
@@ -159,11 +254,7 @@ public sealed class RequestBuilder
         return new ApiResponse(response, error);
     }
 
-    /// <summary>Sends the request and reads the content, without throwing for unsuccessful status codes.</summary>
-    /// <typeparam name="T">The content type.</typeparam>
-    /// <param name="cancellationToken">Cancels the request.</param>
-    /// <returns>The response.</returns>
-    public async Task<ApiResponse<T>> SendForApiResponseAsync<T>(CancellationToken cancellationToken)
+    private async Task<ApiResponse<T>> SendForApiResponseCoreAsync<T>(CancellationToken cancellationToken)
     {
         using var response = await SendCoreAsync(cancellationToken).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
@@ -176,11 +267,7 @@ public sealed class RequestBuilder
         return new ApiResponse<T>(response, content, null);
     }
 
-    /// <summary>Sends the request and reads items from the response as they arrive.</summary>
-    /// <typeparam name="T">The item type.</typeparam>
-    /// <param name="cancellationToken">Cancels the request and the enumeration.</param>
-    /// <returns>The items.</returns>
-    public async IAsyncEnumerable<T> StreamAsync<T>([EnumeratorCancellation] CancellationToken cancellationToken)
+    private async IAsyncEnumerable<T> StreamCoreAsync<T>([EnumeratorCancellation] CancellationToken cancellationToken)
     {
         using var response = await SendCoreAsync(cancellationToken).ConfigureAwait(false);
         await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
@@ -275,6 +362,15 @@ public sealed class RequestBuilder
     private async Task<HttpResponseMessage> SendCoreAsync(CancellationToken cancellationToken)
     {
         using var request = BuildRequest();
+        if (context.Settings.BearerTokenProvider is { } tokenProvider && !request.Headers.Contains("Authorization"))
+        {
+            string? token = await tokenProvider(cancellationToken).ConfigureAwait(false);
+            if (!string.IsNullOrEmpty(token))
+            {
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            }
+        }
+
         return await context.HttpClient
             .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
             .ConfigureAwait(false);
@@ -296,9 +392,17 @@ public sealed class RequestBuilder
 
         template.AppendPath(builder, pathValues);
 
+        // Keep any query string in the base address (an API key, say) and add parameters after it.
+        char separator = '?';
+        string baseQuery = baseAddress.Query;
+        if (baseQuery.Length > 1)
+        {
+            builder.Append(baseQuery);
+            separator = '&';
+        }
+
         if (queryValues is not null)
         {
-            char separator = '?';
             foreach (var pair in queryValues)
             {
                 builder.Append(separator).Append(Uri.EscapeDataString(pair.Key)).Append('=').Append(Uri.EscapeDataString(pair.Value));

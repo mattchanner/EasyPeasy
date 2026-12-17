@@ -25,6 +25,8 @@ internal sealed class Parser
     private readonly INamedTypeSymbol? formParamAttribute;
     private readonly INamedTypeSymbol? headerParamAttribute;
     private readonly INamedTypeSymbol? bodyAttribute;
+    private readonly INamedTypeSymbol? queryObjectAttribute;
+    private readonly INamedTypeSymbol? timeoutAttribute;
     private readonly INamedTypeSymbol? task;
     private readonly INamedTypeSymbol? taskOfT;
     private readonly INamedTypeSymbol? valueTask;
@@ -52,7 +54,9 @@ internal sealed class Parser
         formParamAttribute = Attribute(compilation, "FormParamAttribute");
         headerParamAttribute = Attribute(compilation, "HeaderParamAttribute");
         bodyAttribute = Attribute(compilation, "BodyAttribute");
-        task = compilation.GetTypeByMetadataName("System.Threading.Tasks.Task");
+        queryObjectAttribute = Attribute(compilation, "QueryObjectAttribute");
+        timeoutAttribute = Attribute(compilation, "TimeoutAttribute");
+        task =compilation.GetTypeByMetadataName("System.Threading.Tasks.Task");
         taskOfT = compilation.GetTypeByMetadataName("System.Threading.Tasks.Task`1");
         valueTask = compilation.GetTypeByMetadataName("System.Threading.Tasks.ValueTask");
         valueTaskOfT = compilation.GetTypeByMetadataName("System.Threading.Tasks.ValueTask`1");
@@ -239,6 +243,7 @@ internal sealed class Parser
 
         var headers = StaticHeaders(declaringInterface).Concat(StaticHeaders(method)).ToEquatableArray();
         bool isMultipart = Find(method, multipartAttribute) is not null;
+        long? timeoutTicks = TimeoutTicks(method, declaringInterface);
 
         var (returnKind, isValueTask, resultType) = ClassifyReturnType(method);
 
@@ -272,7 +277,114 @@ internal sealed class Parser
             contentType,
             headers,
             isMultipart,
+            timeoutTicks,
             parameters.ToEquatableArray());
+    }
+
+    private long? TimeoutTicks(IMethodSymbol method, INamedTypeSymbol declaringInterface)
+    {
+        var attribute = Find(method, timeoutAttribute) ?? Find(declaringInterface, timeoutAttribute);
+        if (attribute is null || attribute.ConstructorArguments.Length == 0 || attribute.ConstructorArguments[0].Value is not double seconds)
+        {
+            return null;
+        }
+
+        // TimeSpan holds at most about 29,000 years; anything beyond that, or not positive, is a mistake.
+        if (double.IsNaN(seconds) || seconds <= 0 || seconds > TimeSpan.MaxValue.TotalSeconds)
+        {
+            diagnostics.Add(DiagnosticInfo.Create(
+                Diagnostics.InvalidTimeout,
+                method,
+                Display(method),
+                seconds.ToString(System.Globalization.CultureInfo.InvariantCulture)));
+            return null;
+        }
+
+        return Math.Max(1, (long)Math.Round(seconds * TimeSpan.TicksPerSecond));
+    }
+
+    private (EquatableArray<QueryPropertyModel> Properties, bool CanBeNull) QueryObject(IParameterSymbol parameter, IMethodSymbol method)
+    {
+        var type = parameter.Type;
+        bool canBeNull = !type.IsValueType;
+        if (type is INamedTypeSymbol { OriginalDefinition.SpecialType: SpecialType.System_Nullable_T } nullable)
+        {
+            type = nullable.TypeArguments[0];
+            canBeNull = true;
+        }
+
+        var properties = new List<QueryPropertyModel>();
+        if (type.SpecialType == SpecialType.None && type.TypeKind is TypeKind.Class or TypeKind.Struct or TypeKind.Interface)
+        {
+            var seen = new HashSet<string>(StringComparer.Ordinal);
+            var types = type.TypeKind == TypeKind.Interface
+                ? new[] { type }.Concat(type.AllInterfaces)
+                : BaseTypes(type);
+
+            foreach (var property in types.SelectMany(t => t.GetMembers()).OfType<IPropertySymbol>())
+            {
+                if (property.IsStatic || property.IsIndexer ||
+                    property.DeclaredAccessibility != Accessibility.Public ||
+                    property.GetMethod is not { DeclaredAccessibility: Accessibility.Public } ||
+                    !seen.Add(property.Name))
+                {
+                    // The most derived declaration of a name wins; overrides and hiding members come first.
+                    continue;
+                }
+
+                string key = StringArgument(Find(property, queryParamAttribute)) ?? CamelCase(property.Name);
+                properties.Add(new QueryPropertyModel(key, Identifier(property.Name)));
+            }
+        }
+
+        if (properties.Count == 0)
+        {
+            diagnostics.Add(DiagnosticInfo.Create(
+                Diagnostics.EmptyQueryObject, parameter, parameter.Name, Display(method), parameter.Type.ToDisplayString()));
+        }
+
+        return (properties.ToEquatableArray(), canBeNull);
+    }
+
+    private static IEnumerable<ITypeSymbol> BaseTypes(ITypeSymbol type)
+    {
+        for (ITypeSymbol? current = type; current is not null && current.SpecialType != SpecialType.System_Object; current = current.BaseType)
+        {
+            yield return current;
+        }
+    }
+
+    // The same conversion as System.Text.Json's JsonNamingPolicy.CamelCase: "URLValue" becomes "urlValue".
+    private static string CamelCase(string name)
+    {
+        if (name.Length == 0 || !char.IsUpper(name[0]))
+        {
+            return name;
+        }
+
+        char[] chars = name.ToCharArray();
+        for (int i = 0; i < chars.Length; i++)
+        {
+            if (i == 1 && !char.IsUpper(chars[i]))
+            {
+                break;
+            }
+
+            bool hasNext = i + 1 < chars.Length;
+            if (i > 0 && hasNext && !char.IsUpper(chars[i + 1]))
+            {
+                if (chars[i + 1] == ' ')
+                {
+                    chars[i] = char.ToLowerInvariant(chars[i]);
+                }
+
+                break;
+            }
+
+            chars[i] = char.ToLowerInvariant(chars[i]);
+        }
+
+        return new string(chars);
     }
 
     private IEnumerable<HeaderModel> StaticHeaders(ISymbol symbol) =>
@@ -343,6 +455,7 @@ internal sealed class Parser
                 SymbolEqualityComparer.Default.Equals(attributeClass, formParamAttribute) ? ParameterKind.Form :
                 SymbolEqualityComparer.Default.Equals(attributeClass, headerParamAttribute) ? ParameterKind.Header :
                 SymbolEqualityComparer.Default.Equals(attributeClass, bodyAttribute) ? ParameterKind.Body :
+                SymbolEqualityComparer.Default.Equals(attributeClass, queryObjectAttribute) ? ParameterKind.QueryObject :
                 null;
 
             if (kind is not null)
@@ -363,6 +476,12 @@ internal sealed class Parser
         if (bindings.Count > 0)
         {
             var (attribute, kind) = bindings[0];
+            if (kind == ParameterKind.QueryObject)
+            {
+                var (properties, canBeNull) = QueryObject(parameter, method);
+                return new ParameterModel(identifier, type, kind, parameter.Name) { Properties = properties, CanBeNull = canBeNull };
+            }
+
             return new ParameterModel(identifier, type, kind, StringArgument(attribute) ?? parameter.Name);
         }
 

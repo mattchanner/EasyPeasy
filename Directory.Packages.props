@@ -7,6 +7,9 @@
     <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="3.11.0" />
 
+    <!-- Tracks the public API of the shipping packages (PublicAPI.*.txt). Must not need a newer Roslyn than the SDK in global.json. -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.0.0" />
+
     <!-- Add-on packages -->
     <PackageVersion Include="Microsoft.Extensions.Http" Version="10.0.8" />
     <PackageVersion Include="SkiaSharp" Version="3.119.0" />

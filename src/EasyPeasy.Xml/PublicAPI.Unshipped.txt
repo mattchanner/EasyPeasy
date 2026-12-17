@@ -1,0 +1,7 @@
+#nullable enable
+EasyPeasy.Xml.XmlMediaTypeHandler
+EasyPeasy.Xml.XmlMediaTypeHandler.DeserializeAsync(System.Net.Http.HttpContent! content, System.Type! type, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<object?>
+EasyPeasy.Xml.XmlMediaTypeHandler.Serialize(object? value, System.Type! type, string! mediaType) -> System.Net.Http.HttpContent!
+EasyPeasy.Xml.XmlMediaTypeHandler.XmlMediaTypeHandler() -> void
+EasyPeasy.Xml.XmlRegistryExtensions
+static EasyPeasy.Xml.XmlRegistryExtensions.AddXml(this EasyPeasy.MediaTypeHandlerRegistry! registry) -> EasyPeasy.MediaTypeHandlerRegistry!

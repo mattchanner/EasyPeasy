@@ -1,0 +1,9 @@
+#nullable enable
+EasyPeasy.SkiaSharp.SkiaImageMediaTypeHandler
+EasyPeasy.SkiaSharp.SkiaImageMediaTypeHandler.DeserializeAsync(System.Net.Http.HttpContent! content, System.Type! type, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<object?>
+EasyPeasy.SkiaSharp.SkiaImageMediaTypeHandler.Format.get -> SkiaSharp.SKEncodedImageFormat
+EasyPeasy.SkiaSharp.SkiaImageMediaTypeHandler.Quality.get -> int
+EasyPeasy.SkiaSharp.SkiaImageMediaTypeHandler.Serialize(object? value, System.Type! type, string! mediaType) -> System.Net.Http.HttpContent!
+EasyPeasy.SkiaSharp.SkiaImageMediaTypeHandler.SkiaImageMediaTypeHandler(SkiaSharp.SKEncodedImageFormat format, int quality = 100) -> void
+EasyPeasy.SkiaSharp.SkiaSharpRegistryExtensions
+static EasyPeasy.SkiaSharp.SkiaSharpRegistryExtensions.AddSkiaSharpImages(this EasyPeasy.MediaTypeHandlerRegistry! registry, int quality = 100) -> EasyPeasy.MediaTypeHandlerRegistry!
