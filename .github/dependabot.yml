@@ -10,12 +10,21 @@ updates:
         patterns: ["xunit*", "Microsoft.NET.Test.Sdk"]
       microsoft-extensions:
         patterns: ["Microsoft.Extensions.*"]
+      # SkiaSharp and its native assets must always be on the same version.
+      skiasharp:
+        patterns: ["SkiaSharp*"]
     ignore:
       # The generator must build against a Roslyn no newer than the oldest supported SDK, and the
       # public API analyzer no newer than the SDK in global.json. Update these by hand.
       - dependency-name: Microsoft.CodeAnalysis.CSharp
       - dependency-name: Microsoft.CodeAnalysis.Analyzers
       - dependency-name: Microsoft.CodeAnalysis.PublicApiAnalyzers
+      # The packages depend on these, so a major update would force it on every consumer.
+      # Move to a new major version deliberately (for example with a new target framework).
+      - dependency-name: Microsoft.Extensions.*
+        update-types: ["version-update:semver-major"]
+      - dependency-name: SkiaSharp*
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

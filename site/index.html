@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EasyPeasy: typed REST clients for .NET, generated at compile time</title>
+  <meta name="description" content="Describe a REST API as a C# interface and EasyPeasy generates an HttpClient-based client at compile time. No reflection, ready for Native AOT, built for IHttpClientFactory.">
+  <meta name="theme-color" content="#172430">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="EasyPeasy: typed REST clients for .NET">
+  <meta property="og:description" content="Write the interface. EasyPeasy writes the HttpClient code at compile time. No reflection, ready for Native AOT.">
+  <meta property="og:image" content="https://mattchanner.github.io/EasyPeasy/assets/og.png">
+  <meta property="og:url" content="https://mattchanner.github.io/EasyPeasy/">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fragment+Mono&family=Young+Serif&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="./" aria-label="EasyPeasy home">
+        <img src="assets/logo.svg" alt="" width="40" height="40">
+        <span>EasyPeasy</span>
+      </a>
+      <nav aria-label="Main">
+        <a href="#try">Try it</a>
+        <a href="#start">Get started</a>
+        <a href="https://github.com/mattchanner/EasyPeasy#readme">Docs</a>
+        <a class="nav-github" href="https://github.com/mattchanner/EasyPeasy">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <h1>Write the interface.<br>Get the client.</h1>
+          <p class="lede">
+            Describe a REST API as a C# interface. EasyPeasy generates the <code>HttpClient</code> code
+            that calls it while you build, so there is no reflection at runtime and nothing to stop
+            Native AOT.
+          </p>
+
+          <div class="install">
+            <code id="install-command">dotnet add package EasyPeasy</code>
+            <button type="button" class="copy" data-copy="install-command">Copy</button>
+          </div>
+
+          <p class="hero-links">
+            <a class="button" href="#start">Get started</a>
+            <a class="text-link" href="https://github.com/mattchanner/EasyPeasy">Source on GitHub</a>
+          </p>
+
+          <p class="facts">.NET 10 &nbsp;/&nbsp; MIT licensed &nbsp;/&nbsp; Native AOT tested in CI</p>
+        </div>
+
+        <figure class="mascot">
+          <img src="assets/logo.svg" alt="The EasyPeasy mascot: a smiling green pea holding a sign that says REST" width="360" height="360">
+        </figure>
+      </div>
+    </section>
+
+    <section id="try" class="try" aria-labelledby="try-title">
+      <div class="wrap">
+        <h2 id="try-title">Call a method, see the request</h2>
+        <p class="section-lede">
+          Pick a call on the interface to see the HTTP request the generated client sends,
+          and what comes back to your code.
+        </p>
+
+        <div class="demo">
+          <div class="pod" role="group" aria-label="ICustomerApi methods">
+            <div class="pod-bar"><span>ICustomerApi.cs</span></div>
+<pre class="code"><span class="at">[Path("/customers")]</span>
+<span class="kw">public interface</span> <span class="ty">ICustomerApi</span>
+{<button type="button" class="call" data-call="get" aria-pressed="true"><span class="at">[GET("/{id}")]</span>
+<span class="ty">Task</span>&lt;<span class="ty">Customer</span>&gt; GetAsync(<span class="at">[PathParam]</span> <span class="kw">int</span> id);</button><button type="button" class="call" data-call="search" aria-pressed="false"><span class="at">[GET]</span>
+<span class="ty">Task</span>&lt;<span class="ty">List</span>&lt;<span class="ty">Customer</span>&gt;&gt; SearchAsync(
+    <span class="at">[QueryParam]</span> <span class="kw">string</span>? name,
+    <span class="at">[QueryParam("tag")]</span> <span class="kw">string</span>[]? tags);</button><button type="button" class="call" data-call="create" aria-pressed="false"><span class="at">[POST]</span>
+<span class="ty">Task</span>&lt;<span class="ty">Customer</span>&gt; CreateAsync(<span class="ty">Customer</span> customer);</button><button type="button" class="call" data-call="delete" aria-pressed="false"><span class="at">[DELETE("/{id}")]</span>
+<span class="ty">Task</span> DeleteAsync(<span class="at">[PathParam]</span> <span class="kw">int</span> id,
+    <span class="at">[HeaderParam("If-Match")]</span> <span class="kw">string</span>? etag);</button><button type="button" class="call" data-call="tryget" aria-pressed="false"><span class="at">[GET("/{id}")]</span>
+<span class="ty">Task</span>&lt;<span class="ty">ApiResponse</span>&lt;<span class="ty">Customer</span>&gt;&gt; TryGetAsync(
+    <span class="at">[PathParam]</span> <span class="kw">int</span> id);</button><button type="button" class="call" data-call="export" aria-pressed="false"><span class="at">[GET("/export")]</span>
+<span class="ty">IAsyncEnumerable</span>&lt;<span class="ty">Customer</span>&gt; ExportAsync();</button>}</pre>
+          </div>
+
+          <div class="wire" aria-live="polite">
+            <p class="wire-call"><code id="call-text"></code></p>
+
+            <div class="wire-block">
+              <h3>Sent</h3>
+              <p class="request-line" id="request-line"></p>
+              <dl class="headers" id="request-headers"></dl>
+              <pre class="body" id="request-body" hidden></pre>
+            </div>
+
+            <div class="wire-block">
+              <h3>Returned to your code</h3>
+              <p class="status" id="response-status"></p>
+              <pre class="result" id="response-result"></pre>
+            </div>
+          </div>
+        </div>
+        <p class="demo-note">Base address <code>https://api.example.com/v1/</code>. The path in it is kept, and values are escaped so they can't change the path.</p>
+      </div>
+    </section>
+
+    <section class="build" aria-labelledby="build-title">
+      <div class="wrap build-inner">
+        <div>
+          <h2 id="build-title">Mistakes fail the build, not production</h2>
+          <p>
+            The generator checks every interface as you compile. A path variable with no parameter, two bodies,
+            or a return type it can't handle stops the build with an error that names the problem and the line.
+            Sixteen checks in all, each with its own id.
+          </p>
+          <p>
+            The code it writes is plain C#. You can open it in the IDE and step through it in the debugger.
+          </p>
+        </div>
+
+        <div class="build-code">
+<pre class="code"><span class="kw">public interface</span> <span class="ty">IOrderApi</span>
+{
+    <span class="at">[GET("/orders/<span class="squiggle">{orderId}</span>")]</span>
+    <span class="ty">Task</span>&lt;<span class="ty">Order</span>&gt; GetOrderAsync(<span class="kw">int</span> id);
+}</pre>
+          <p class="diagnostic">
+            <span class="diag-id">error EP0009</span>
+            Path '/orders/{orderId}' of method 'IOrderApi.GetOrderAsync(int)' contains '{orderId}', but no parameter has [PathParam("orderId")]
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="features" aria-labelledby="features-title">
+      <div class="wrap">
+        <h2 id="features-title">Built on the HttpClient you already use</h2>
+        <dl class="feature-list">
+          <div>
+            <dt>Native AOT and trimming</dt>
+            <dd>No reflection or runtime code generation. Add a <code>JsonSerializerContext</code> and the client publishes with <code>PublishAot</code>.</dd>
+          </div>
+          <div>
+            <dt>IHttpClientFactory</dt>
+            <dd><code>AddEasyPeasyClient&lt;T&gt;()</code> returns the usual builder, so delegating handlers, resilience and OpenTelemetry work unchanged.</dd>
+          </div>
+          <div>
+            <dt>Streaming</dt>
+            <dd>Return <code>IAsyncEnumerable&lt;T&gt;</code> and items arrive while the JSON array is still downloading.</dd>
+          </div>
+          <div>
+            <dt>Errors with detail</dt>
+            <dd><code>ApiException</code> carries the status code and response body. Return <code>ApiResponse&lt;T&gt;</code> to check the status instead of catching.</dd>
+          </div>
+          <div>
+            <dt>Query objects</dt>
+            <dd>Mark a filter class with <code>[QueryObject]</code> and each property becomes a query parameter.</dd>
+          </div>
+          <div>
+            <dt>Timeouts and tokens</dt>
+            <dd><code>[Timeout(10)]</code> on a method or interface, and a bearer token provider for every request.</dd>
+          </div>
+          <div>
+            <dt>Uploads</dt>
+            <dd>A <code>FileInfo</code> or <code>FilePart</code> parameter sends the request as <code>multipart/form-data</code>.</dd>
+          </div>
+          <div>
+            <dt>Any media type</dt>
+            <dd>JSON by default. Add XML, images, or your own serializer by registering a handler.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="start" class="start" aria-labelledby="start-title">
+      <div class="wrap">
+        <h2 id="start-title">Get started</h2>
+        <ol class="steps">
+          <li>
+            <h3>Add the packages</h3>
+<pre class="code small">dotnet add package EasyPeasy
+dotnet add package EasyPeasy.Extensions.DependencyInjection</pre>
+          </li>
+          <li>
+            <h3>Describe the API</h3>
+<pre class="code small"><span class="kw">public sealed record</span> <span class="ty">Customer</span>(<span class="kw">int</span> Id, <span class="kw">string</span> Name);
+
+<span class="at">[Path("/customers")]</span>
+<span class="kw">public interface</span> <span class="ty">ICustomerApi</span>
+{
+    <span class="at">[GET("/{id}")]</span>
+    <span class="ty">Task</span>&lt;<span class="ty">Customer</span>&gt; GetAsync(<span class="at">[PathParam]</span> <span class="kw">int</span> id);
+}</pre>
+          </li>
+          <li>
+            <h3>Register it and call it</h3>
+<pre class="code small">builder.Services
+    .AddEasyPeasyClient&lt;<span class="ty">ICustomerApi</span>&gt;(<span class="kw">new</span> <span class="ty">Uri</span>(<span class="st">"https://api.example.com/v1/"</span>))
+    .AddStandardResilienceHandler();
+
+<span class="cm">// Anywhere ICustomerApi is injected:</span>
+<span class="kw">var</span> customer = <span class="kw">await</span> customers.GetAsync(<span class="nu">42</span>);</pre>
+          </li>
+        </ol>
+        <p class="start-more">
+          Coming from EasyPeasy 2.x? The <a href="https://github.com/mattchanner/EasyPeasy#upgrading-from-2x">upgrade guide</a>
+          maps every old API to its replacement.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-inner">
+      <p class="foot-brand"><img src="assets/logo.svg" alt="" width="28" height="28"> EasyPeasy</p>
+      <p>
+        <a href="https://github.com/mattchanner/EasyPeasy">GitHub</a>
+        <a href="https://www.nuget.org/packages/EasyPeasy">NuGet</a>
+        <a href="https://github.com/mattchanner/EasyPeasy/issues">Report an issue</a>
+      </p>
+      <p class="foot-note">MIT licensed. Made by Matt Channer.</p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
