@@ -1,0 +1,197 @@
+#nullable enable
+const EasyPeasy.MediaType.ApplicationJson = "application/json" -> string!
+const EasyPeasy.MediaType.ApplicationOctetStream = "application/octet-stream" -> string!
+const EasyPeasy.MediaType.ApplicationProblemJson = "application/problem+json" -> string!
+const EasyPeasy.MediaType.ApplicationUrlEncoded = "application/x-www-form-urlencoded" -> string!
+const EasyPeasy.MediaType.ApplicationXml = "application/xml" -> string!
+const EasyPeasy.MediaType.ImageBMP = "image/bmp" -> string!
+const EasyPeasy.MediaType.ImageGIF = "image/gif" -> string!
+const EasyPeasy.MediaType.ImageJPG = "image/jpeg" -> string!
+const EasyPeasy.MediaType.ImagePNG = "image/png" -> string!
+const EasyPeasy.MediaType.ImageTIFF = "image/tiff" -> string!
+const EasyPeasy.MediaType.ImageWebP = "image/webp" -> string!
+const EasyPeasy.MediaType.MultipartFormData = "multipart/form-data" -> string!
+const EasyPeasy.MediaType.TextHtml = "text/html" -> string!
+const EasyPeasy.MediaType.TextPlain = "text/plain" -> string!
+const EasyPeasy.MediaType.TextXml = "text/xml" -> string!
+EasyPeasy.ApiException
+EasyPeasy.ApiException.ApiException(System.Net.Http.HttpMethod! method, System.Uri? requestUri, System.Net.HttpStatusCode statusCode, string? reasonPhrase, System.Net.Http.Headers.HttpResponseHeaders! headers, System.Net.Http.Headers.HttpContentHeaders? contentHeaders, string? content) -> void
+EasyPeasy.ApiException.Content.get -> string?
+EasyPeasy.ApiException.ContentHeaders.get -> System.Net.Http.Headers.HttpContentHeaders?
+EasyPeasy.ApiException.HasContent.get -> bool
+EasyPeasy.ApiException.Headers.get -> System.Net.Http.Headers.HttpResponseHeaders!
+EasyPeasy.ApiException.Method.get -> System.Net.Http.HttpMethod!
+EasyPeasy.ApiException.ReasonPhrase.get -> string?
+EasyPeasy.ApiException.RequestUri.get -> System.Uri?
+EasyPeasy.ApiException.StatusCode.get -> System.Net.HttpStatusCode
+EasyPeasy.ApiResponse
+EasyPeasy.ApiResponse.ApiResponse(System.Net.Http.HttpResponseMessage! response, EasyPeasy.ApiException? error) -> void
+EasyPeasy.ApiResponse.ContentHeaders.get -> System.Net.Http.Headers.HttpContentHeaders!
+EasyPeasy.ApiResponse.EnsureSuccessStatusCode() -> EasyPeasy.ApiResponse!
+EasyPeasy.ApiResponse.Error.get -> EasyPeasy.ApiException?
+EasyPeasy.ApiResponse.Headers.get -> System.Net.Http.Headers.HttpResponseHeaders!
+EasyPeasy.ApiResponse.IsSuccessStatusCode.get -> bool
+EasyPeasy.ApiResponse.ReasonPhrase.get -> string?
+EasyPeasy.ApiResponse.StatusCode.get -> System.Net.HttpStatusCode
+EasyPeasy.ApiResponse.Version.get -> System.Version!
+EasyPeasy.ApiResponse<T>
+EasyPeasy.ApiResponse<T>.ApiResponse(System.Net.Http.HttpResponseMessage! response, T? content, EasyPeasy.ApiException? error) -> void
+EasyPeasy.ApiResponse<T>.Content.get -> T?
+EasyPeasy.ApiResponse<T>.EnsureSuccessStatusCode() -> EasyPeasy.ApiResponse<T>!
+EasyPeasy.Attributes.BodyAttribute
+EasyPeasy.Attributes.BodyAttribute.BodyAttribute() -> void
+EasyPeasy.Attributes.ConsumesAttribute
+EasyPeasy.Attributes.ConsumesAttribute.ConsumesAttribute(string! mediaType) -> void
+EasyPeasy.Attributes.ConsumesAttribute.MediaType.get -> string!
+EasyPeasy.Attributes.DELETEAttribute
+EasyPeasy.Attributes.DELETEAttribute.DELETEAttribute() -> void
+EasyPeasy.Attributes.DELETEAttribute.DELETEAttribute(string! path) -> void
+EasyPeasy.Attributes.FormParamAttribute
+EasyPeasy.Attributes.FormParamAttribute.FormParamAttribute() -> void
+EasyPeasy.Attributes.FormParamAttribute.FormParamAttribute(string! name) -> void
+EasyPeasy.Attributes.FormParamAttribute.ParameterName.get -> string?
+EasyPeasy.Attributes.GETAttribute
+EasyPeasy.Attributes.GETAttribute.GETAttribute() -> void
+EasyPeasy.Attributes.GETAttribute.GETAttribute(string! path) -> void
+EasyPeasy.Attributes.HEADAttribute
+EasyPeasy.Attributes.HEADAttribute.HEADAttribute() -> void
+EasyPeasy.Attributes.HEADAttribute.HEADAttribute(string! path) -> void
+EasyPeasy.Attributes.HeaderAttribute
+EasyPeasy.Attributes.HeaderAttribute.HeaderAttribute(string! name, string! value) -> void
+EasyPeasy.Attributes.HeaderAttribute.Name.get -> string!
+EasyPeasy.Attributes.HeaderAttribute.Value.get -> string!
+EasyPeasy.Attributes.HeaderParamAttribute
+EasyPeasy.Attributes.HeaderParamAttribute.HeaderName.get -> string?
+EasyPeasy.Attributes.HeaderParamAttribute.HeaderParamAttribute() -> void
+EasyPeasy.Attributes.HeaderParamAttribute.HeaderParamAttribute(string! name) -> void
+EasyPeasy.Attributes.HttpMethodAttribute
+EasyPeasy.Attributes.HttpMethodAttribute.HttpMethodAttribute(string? path) -> void
+EasyPeasy.Attributes.HttpMethodAttribute.Path.get -> string?
+EasyPeasy.Attributes.MultipartAttribute
+EasyPeasy.Attributes.MultipartAttribute.MultipartAttribute() -> void
+EasyPeasy.Attributes.OPTIONSAttribute
+EasyPeasy.Attributes.OPTIONSAttribute.OPTIONSAttribute() -> void
+EasyPeasy.Attributes.OPTIONSAttribute.OPTIONSAttribute(string! path) -> void
+EasyPeasy.Attributes.ParameterBindingAttribute
+EasyPeasy.Attributes.ParameterBindingAttribute.Name.get -> string?
+EasyPeasy.Attributes.ParameterBindingAttribute.ParameterBindingAttribute(string? name) -> void
+EasyPeasy.Attributes.PATCHAttribute
+EasyPeasy.Attributes.PATCHAttribute.PATCHAttribute() -> void
+EasyPeasy.Attributes.PATCHAttribute.PATCHAttribute(string! path) -> void
+EasyPeasy.Attributes.PathAttribute
+EasyPeasy.Attributes.PathAttribute.Path.get -> string!
+EasyPeasy.Attributes.PathAttribute.PathAttribute(string! path) -> void
+EasyPeasy.Attributes.PathParamAttribute
+EasyPeasy.Attributes.PathParamAttribute.ParameterName.get -> string?
+EasyPeasy.Attributes.PathParamAttribute.PathParamAttribute() -> void
+EasyPeasy.Attributes.PathParamAttribute.PathParamAttribute(string! name) -> void
+EasyPeasy.Attributes.POSTAttribute
+EasyPeasy.Attributes.POSTAttribute.POSTAttribute() -> void
+EasyPeasy.Attributes.POSTAttribute.POSTAttribute(string! path) -> void
+EasyPeasy.Attributes.ProducesAttribute
+EasyPeasy.Attributes.ProducesAttribute.MediaType.get -> string!
+EasyPeasy.Attributes.ProducesAttribute.ProducesAttribute(string! mediaType) -> void
+EasyPeasy.Attributes.PUTAttribute
+EasyPeasy.Attributes.PUTAttribute.PUTAttribute() -> void
+EasyPeasy.Attributes.PUTAttribute.PUTAttribute(string! path) -> void
+EasyPeasy.Attributes.QueryObjectAttribute
+EasyPeasy.Attributes.QueryObjectAttribute.QueryObjectAttribute() -> void
+EasyPeasy.Attributes.QueryParamAttribute
+EasyPeasy.Attributes.QueryParamAttribute.ParameterName.get -> string?
+EasyPeasy.Attributes.QueryParamAttribute.QueryParamAttribute() -> void
+EasyPeasy.Attributes.QueryParamAttribute.QueryParamAttribute(string! name) -> void
+EasyPeasy.Attributes.TimeoutAttribute
+EasyPeasy.Attributes.TimeoutAttribute.Seconds.get -> double
+EasyPeasy.Attributes.TimeoutAttribute.TimeoutAttribute(double seconds) -> void
+EasyPeasy.DefaultUrlParameterFormatter
+EasyPeasy.DefaultUrlParameterFormatter.DefaultUrlParameterFormatter() -> void
+EasyPeasy.DefaultUrlParameterFormatter.Format(object? value) -> string?
+EasyPeasy.EasyPeasyClient
+EasyPeasy.EasyPeasyException
+EasyPeasy.EasyPeasyException.EasyPeasyException() -> void
+EasyPeasy.EasyPeasyException.EasyPeasyException(string! message) -> void
+EasyPeasy.EasyPeasyException.EasyPeasyException(string! message, System.Exception! innerException) -> void
+EasyPeasy.EasyPeasySettings
+EasyPeasy.EasyPeasySettings.BearerTokenProvider.get -> System.Func<System.Threading.CancellationToken, System.Threading.Tasks.ValueTask<string?>>?
+EasyPeasy.EasyPeasySettings.BearerTokenProvider.set -> void
+EasyPeasy.EasyPeasySettings.DefaultMediaType.get -> string!
+EasyPeasy.EasyPeasySettings.DefaultMediaType.set -> void
+EasyPeasy.EasyPeasySettings.EasyPeasySettings() -> void
+EasyPeasy.EasyPeasySettings.MediaTypeHandlers.get -> EasyPeasy.MediaTypeHandlerRegistry!
+EasyPeasy.EasyPeasySettings.MediaTypeHandlers.set -> void
+EasyPeasy.EasyPeasySettings.UrlParameterFormatter.get -> EasyPeasy.IUrlParameterFormatter!
+EasyPeasy.EasyPeasySettings.UrlParameterFormatter.set -> void
+EasyPeasy.FilePart
+EasyPeasy.FilePart.<Clone>$() -> EasyPeasy.FilePart!
+EasyPeasy.FilePart.Content.get -> System.IO.Stream!
+EasyPeasy.FilePart.Content.init -> void
+EasyPeasy.FilePart.ContentType.get -> string?
+EasyPeasy.FilePart.ContentType.init -> void
+EasyPeasy.FilePart.Deconstruct(out System.IO.Stream! Content, out string! FileName, out string? ContentType) -> void
+EasyPeasy.FilePart.Equals(EasyPeasy.FilePart? other) -> bool
+EasyPeasy.FilePart.FileName.get -> string!
+EasyPeasy.FilePart.FileName.init -> void
+EasyPeasy.FilePart.FilePart(System.IO.Stream! Content, string! FileName, string? ContentType = null) -> void
+EasyPeasy.Handlers.JsonMediaTypeHandler
+EasyPeasy.Handlers.JsonMediaTypeHandler.DeserializeAsync(System.Net.Http.HttpContent! content, System.Type! type, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<object?>
+EasyPeasy.Handlers.JsonMediaTypeHandler.DeserializeAsyncEnumerable<T>(System.Net.Http.HttpContent! content, System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IAsyncEnumerable<T?>!
+EasyPeasy.Handlers.JsonMediaTypeHandler.JsonMediaTypeHandler(System.Text.Json.JsonSerializerOptions? options = null) -> void
+EasyPeasy.Handlers.JsonMediaTypeHandler.Options.get -> System.Text.Json.JsonSerializerOptions!
+EasyPeasy.Handlers.JsonMediaTypeHandler.Serialize(object? value, System.Type! type, string! mediaType) -> System.Net.Http.HttpContent!
+EasyPeasy.Handlers.PlainTextMediaTypeHandler
+EasyPeasy.Handlers.PlainTextMediaTypeHandler.DeserializeAsync(System.Net.Http.HttpContent! content, System.Type! type, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<object?>
+EasyPeasy.Handlers.PlainTextMediaTypeHandler.PlainTextMediaTypeHandler() -> void
+EasyPeasy.Handlers.PlainTextMediaTypeHandler.Serialize(object? value, System.Type! type, string! mediaType) -> System.Net.Http.HttpContent!
+EasyPeasy.IMediaTypeHandler
+EasyPeasy.IMediaTypeHandler.DeserializeAsync(System.Net.Http.HttpContent! content, System.Type! type, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.ValueTask<object?>
+EasyPeasy.IMediaTypeHandler.Serialize(object? value, System.Type! type, string! mediaType) -> System.Net.Http.HttpContent!
+EasyPeasy.IStreamingMediaTypeHandler
+EasyPeasy.IStreamingMediaTypeHandler.DeserializeAsyncEnumerable<T>(System.Net.Http.HttpContent! content, System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IAsyncEnumerable<T?>!
+EasyPeasy.IUrlParameterFormatter
+EasyPeasy.IUrlParameterFormatter.Format(object? value) -> string?
+EasyPeasy.MediaType
+EasyPeasy.MediaTypeHandlerRegistry
+EasyPeasy.MediaTypeHandlerRegistry.MediaTypeHandlerRegistry() -> void
+EasyPeasy.MediaTypeHandlerRegistry.Register(string! mediaType, EasyPeasy.IMediaTypeHandler! handler) -> EasyPeasy.MediaTypeHandlerRegistry!
+EasyPeasy.MediaTypeHandlerRegistry.Remove(string! mediaType) -> bool
+EasyPeasy.MediaTypeHandlerRegistry.TryGetHandler(string! mediaType, out EasyPeasy.IMediaTypeHandler? handler) -> bool
+EasyPeasy.Runtime.ClientContext
+EasyPeasy.Runtime.ClientContext.BaseAddress.get -> System.Uri?
+EasyPeasy.Runtime.ClientContext.ClientContext(System.Net.Http.HttpClient! httpClient, EasyPeasy.EasyPeasySettings! settings, System.Uri? baseAddress = null) -> void
+EasyPeasy.Runtime.ClientContext.CreateRequest(EasyPeasy.Runtime.RequestTemplate! template) -> EasyPeasy.Runtime.RequestBuilder!
+EasyPeasy.Runtime.ClientContext.HttpClient.get -> System.Net.Http.HttpClient!
+EasyPeasy.Runtime.ClientContext.Settings.get -> EasyPeasy.EasyPeasySettings!
+EasyPeasy.Runtime.ProxyRegistry
+EasyPeasy.Runtime.RequestBuilder
+EasyPeasy.Runtime.RequestBuilder.AddFormField<T>(string! name, T value) -> void
+EasyPeasy.Runtime.RequestBuilder.AddHeader<T>(string! name, T value) -> void
+EasyPeasy.Runtime.RequestBuilder.AddPathParameter<T>(string! name, T value) -> void
+EasyPeasy.Runtime.RequestBuilder.AddQueryParameter<T>(string! name, T value) -> void
+EasyPeasy.Runtime.RequestBuilder.SendAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+EasyPeasy.Runtime.RequestBuilder.SendAsync<T>(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<T>!
+EasyPeasy.Runtime.RequestBuilder.SendForApiResponseAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<EasyPeasy.ApiResponse!>!
+EasyPeasy.Runtime.RequestBuilder.SendForApiResponseAsync<T>(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<EasyPeasy.ApiResponse<T>!>!
+EasyPeasy.Runtime.RequestBuilder.SetBody<T>(T value) -> void
+EasyPeasy.Runtime.RequestBuilder.StreamAsync<T>(System.Threading.CancellationToken cancellationToken) -> System.Collections.Generic.IAsyncEnumerable<T>!
+EasyPeasy.Runtime.RequestTemplate
+EasyPeasy.Runtime.RequestTemplate.Accept.get -> string?
+EasyPeasy.Runtime.RequestTemplate.ContentType.get -> string?
+EasyPeasy.Runtime.RequestTemplate.Headers.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>!
+EasyPeasy.Runtime.RequestTemplate.IsMultipart.get -> bool
+EasyPeasy.Runtime.RequestTemplate.Method.get -> System.Net.Http.HttpMethod!
+EasyPeasy.Runtime.RequestTemplate.Path.get -> string!
+EasyPeasy.Runtime.RequestTemplate.RequestTemplate(System.Net.Http.HttpMethod! method, string! path, string? accept = null, string? contentType = null, System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>? headers = null, bool isMultipart = false, System.TimeSpan? timeout = null) -> void
+EasyPeasy.Runtime.RequestTemplate.Timeout.get -> System.TimeSpan?
+override EasyPeasy.FilePart.Equals(object? obj) -> bool
+override EasyPeasy.FilePart.GetHashCode() -> int
+override EasyPeasy.FilePart.ToString() -> string!
+static EasyPeasy.ApiException.CreateAsync(System.Net.Http.HttpResponseMessage! response, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<EasyPeasy.ApiException!>!
+static EasyPeasy.DefaultUrlParameterFormatter.Instance.get -> EasyPeasy.DefaultUrlParameterFormatter!
+static EasyPeasy.EasyPeasyClient.Create<T>(string! baseAddress, EasyPeasy.EasyPeasySettings? settings = null) -> T!
+static EasyPeasy.EasyPeasyClient.Create<T>(System.Net.Http.HttpClient! httpClient, EasyPeasy.EasyPeasySettings? settings = null) -> T!
+static EasyPeasy.EasyPeasyClient.Create<T>(System.Uri! baseAddress, EasyPeasy.EasyPeasySettings? settings = null) -> T!
+static EasyPeasy.FilePart.FromFile(string! path, string? contentType = null) -> EasyPeasy.FilePart!
+static EasyPeasy.FilePart.operator !=(EasyPeasy.FilePart? left, EasyPeasy.FilePart? right) -> bool
+static EasyPeasy.FilePart.operator ==(EasyPeasy.FilePart? left, EasyPeasy.FilePart? right) -> bool
+static EasyPeasy.MediaTypeHandlerRegistry.CreateDefault(System.Text.Json.JsonSerializerOptions? jsonSerializerOptions = null) -> EasyPeasy.MediaTypeHandlerRegistry!
+static EasyPeasy.Runtime.ProxyRegistry.Register<TInterface>(System.Func<EasyPeasy.Runtime.ClientContext!, TInterface!>! factory) -> void

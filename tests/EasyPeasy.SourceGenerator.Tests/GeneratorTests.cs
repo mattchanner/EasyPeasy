@@ -44,6 +44,58 @@ public class GeneratorTests
     }
 
     [Fact]
+    public void Query_objects_and_timeouts_generate_code_that_compiles_without_warnings()
+    {
+        var result = GeneratorHarness.Run("""
+            namespace Sample;
+
+            public sealed class Filter
+            {
+                public string? Name { get; init; }
+                [QueryParam("page_size")] public int PageSize { get; init; }
+                public int @class { get; init; }
+            }
+
+            public record struct Paging(int Page, int Size);
+
+            [Timeout(30)]
+            public interface IApi
+            {
+                [GET] Task A([QueryObject] Filter? filter, [QueryObject] Paging paging, [QueryObject] Paging? optional);
+                [GET, Timeout(0.25)] Task B();
+            }
+            """);
+
+        Assert.Empty(result.GeneratorDiagnostics);
+        Assert.Empty(result.CompilationDiagnostics.Where(d => d.Severity >= DiagnosticSeverity.Warning));
+        Assert.Contains("__request.AddQueryParameter(\"page_size\", __query0.PageSize);", result.GeneratedSource, StringComparison.Ordinal);
+        Assert.Contains("__request.AddQueryParameter(\"class\", __query0.@class);", result.GeneratedSource, StringComparison.Ordinal);
+        Assert.Contains("timeout: global::System.TimeSpan.FromTicks(300000000L)", result.GeneratedSource, StringComparison.Ordinal);
+        Assert.Contains("timeout: global::System.TimeSpan.FromTicks(2500000L)", result.GeneratedSource, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Generated_code_carries_the_generator_version()
+    {
+        var result = GeneratorHarness.Run("public interface IApi { [GET] Task A(); }");
+
+        Assert.DoesNotContain("+", Emitter.Version, StringComparison.Ordinal);
+        Assert.Contains($"GeneratedCode(\"EasyPeasy.SourceGenerator\", \"{Emitter.Version}\")", result.GeneratedSource, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("public interface IApi { [GET] Task A(); }", true)]
+    [InlineData("public interface IApi : IBase { }", true)]
+    [InlineData("public interface IApi { Task A(); }", false)]
+    [InlineData("public class Api { [Obsolete] public void A() { } }", false)]
+    public void Only_interfaces_that_could_be_clients_reach_the_semantic_model(string source, bool expected)
+    {
+        var root = CSharpSyntaxTree.ParseText(source).GetRoot();
+
+        Assert.Equal(expected, root.DescendantNodes().Any(ClientGenerator.IsCandidate));
+    }
+
+    [Fact]
     public void Interfaces_without_http_attributes_are_ignored()
     {
         var result = GeneratorHarness.Run("""
@@ -79,6 +131,11 @@ public class GeneratorTests
     [InlineData("EP0011", "[GET(\"/{id}\")] Task A([PathParam, QueryParam] int id);")]
     [InlineData("EP0013", "[GET, POST] Task A();")]
     [InlineData("EP0014", "[GET] Task A(CancellationToken a, CancellationToken b);")]
+    [InlineData("EP0015", "[GET, Timeout(0)] Task A();")]
+    [InlineData("EP0015", "[GET, Timeout(-1)] Task A();")]
+    [InlineData("EP0016", "[GET] Task A([QueryObject] string s);")]
+    [InlineData("EP0016", "[GET] Task A([QueryObject] int i);")]
+    [InlineData("EP0011", "[GET] Task A([QueryObject, QueryParam] System.Version v);")]
     public void Invalid_methods_are_reported(string expectedId, string members)
     {
         var result = GeneratorHarness.Run($"public interface IApi {{ {members} }}");

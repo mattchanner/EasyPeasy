@@ -96,6 +96,7 @@ var customers = EasyPeasyClient.Create<ICustomerApi>(httpClient);
 | `[Path("/x")]` | interface, method | Path. Interface path, then method path, are appended to the base address, **including any path in the base address** |
 | `[PathParam]` | parameter | Fills a `{name}` in the path. Values are escaped, so `a/../b` stays one segment |
 | `[QueryParam]` | parameter | Query string value. `null` is left out; arrays and lists repeat the key |
+| `[QueryObject]` | parameter | Each public readable property becomes a query parameter, camelCased (`PageSize` → `pageSize`); `[QueryParam("name")]` on a property renames it. A `null` object adds nothing |
 | `[HeaderParam("X")]` | parameter | Request header. `null` is left out. `Content-Type` and other content headers apply to the body |
 | `[FormParam]` | parameter | `application/x-www-form-urlencoded` field, or a multipart part |
 | `[Body]` | parameter | Explicitly marks the body (optional: an unannotated parameter is the body) |
@@ -103,10 +104,64 @@ var customers = EasyPeasyClient.Create<ICustomerApi>(httpClient);
 | `[Multipart]` | method | Send `[FormParam]`s as `multipart/form-data` (automatic when a parameter is `FileInfo` or `FilePart`) |
 | `[Consumes("type")]` | interface, method | `Accept` header; also picks the reader when a response has no `Content-Type` |
 | `[Produces("type")]` | interface, method | Body serializer and `Content-Type` |
+| `[Timeout(seconds)]` | interface, method | Time limit for the call (see below). A method's timeout replaces its interface's |
 
 A `CancellationToken` parameter is passed to `HttpClient.SendAsync`. The parameter name is used when a binding
 attribute has no name. Values are formatted with the invariant culture: `true`/`false`, ISO 8601 dates, enum names.
 Replace `EasyPeasySettings.UrlParameterFormatter` to change this.
+
+A query string in the base address (`https://api.example.com/v1/?api-key=abc`) is kept, and parameters are added after it.
+
+`Stream`, `FilePart` and `FileInfo` bodies are disposed with the request once it has been sent, so pass a stream
+you don't need afterwards.
+
+### Query objects
+
+```csharp
+public sealed class CustomerFilter
+{
+    public string? Name { get; init; }
+    public int PageSize { get; init; } = 50;
+    [QueryParam("sort_by")] public string? SortBy { get; init; }
+}
+
+[GET("/customers")]
+Task<List<Customer>> SearchAsync([QueryObject] CustomerFilter filter);
+// GET /customers?name=Ann&pageSize=50&sort_by=name
+```
+
+The generator reads the properties directly, so there is no reflection and it works under Native AOT.
+
+### Timeouts
+
+```csharp
+[Timeout(10)]                      // every method: 10 seconds
+public interface IReportApi
+{
+    [GET("/summary")] Task<Summary> SummaryAsync();
+    [POST("/build"), Timeout(120)] Task BuildAsync();   // this method: 2 minutes
+}
+```
+
+The timeout covers sending the request and reading the response; for `IAsyncEnumerable<T>` it covers the whole
+enumeration, and for `Stream` and `HttpResponseMessage` results it ends when the headers arrive. When it elapses the call
+throws `TaskCanceledException` with an inner `TimeoutException`, just as `HttpClient.Timeout` does. `HttpClient.Timeout`
+(100 seconds by default) still applies, so the shorter one wins. For retries and circuit breakers, use
+`AddStandardResilienceHandler()`.
+
+### Bearer tokens
+
+```csharp
+services.AddEasyPeasyClient<ICustomerApi>((provider, settings) =>
+{
+    var tokens = provider.GetRequiredService<ITokenCache>();
+    settings.BearerTokenProvider = cancellationToken => tokens.GetAccessTokenAsync(cancellationToken);
+}).ConfigureHttpClient(c => c.BaseAddress = new Uri("https://api.example.com/v1/"));
+```
+
+The provider is called for every request and its token is sent as `Authorization: Bearer <token>`, so cache tokens in
+the provider. No header is added when it returns `null` or an empty string, or when the method already sets
+`Authorization` with `[Header]` or `[HeaderParam]`. For other schemes, add a `DelegatingHandler`.
 
 ## Return types
 
@@ -122,11 +177,13 @@ Replace `EasyPeasySettings.UrlParameterFormatter` to change this.
 
 `ApiException` derives from `HttpRequestException` and carries `StatusCode`, `Content` (the body text), `Headers`,
 `Method` and `RequestUri`. Network failures and timeouts are not wrapped: they surface as the `HttpRequestException` or
-`TaskCanceledException` that `HttpClient` throws.
+`TaskCanceledException` that `HttpClient` throws, even for `ApiResponse` methods.
 
 ## Serialization
 
-JSON uses System.Text.Json with `JsonSerializerDefaults.Web` (camelCase, case-insensitive). `text/*` bodies are read as
+JSON uses System.Text.Json with `JsonSerializerDefaults.Web` (camelCase, case-insensitive). Clients created without
+custom options share one read-only `JsonSerializerOptions`, and with it System.Text.Json's metadata cache, so creating
+many clients stays cheap. To customize JSON, pass your own options as shown below. `text/*` bodies are read as
 strings and converted to primitives, so `text/plain` `42` can be read as an `int`. `+json` and `+xml` media types
 use the JSON and XML handlers.
 
@@ -159,6 +216,8 @@ services.AddEasyPeasyClient<ICustomerApi>(s => s.MediaTypeHandlers = settings.Me
 | EP0011 | Parameter has more than one binding attribute |
 | EP0012 | Interface is private or protected |
 | EP0013 / EP0014 | More than one HTTP method attribute / `CancellationToken` |
+| EP0015 | `[Timeout]` is zero, negative or too large |
+| EP0016 | `[QueryObject]` type has no public readable properties |
 
 ## Upgrading from 2.x
 
@@ -195,6 +254,21 @@ dotnet pack -c Release -o packages
 
 The `examples` folder has a small ASP.NET Core server and a client that uses it. Run
 `dotnet run --project examples/EasyPeasy.Example.Server`, then `dotnet run --project examples/EasyPeasy.Example`.
+
+Public API changes fail the build until they are recorded in the project's `PublicAPI.Unshipped.txt` (the IDE code fix
+for RS0016 adds them, or run `dotnet format analyzers --diagnostics RS0016`).
+
+### Releasing
+
+Push a tag such as `v3.0.1`. CI packs that version (the tag is the version, not `Directory.Build.props`) and pushes it
+to NuGet with [trusted publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing). This needs a
+trusted publishing policy on nuget.org for this repository's `ci.yml`, and a `NUGET_USER` repository secret holding the
+nuget.org account name. After a release:
+
+- Move the entries in each `PublicAPI.Unshipped.txt` into `PublicAPI.Shipped.txt`, and the rules in
+  `AnalyzerReleases.Unshipped.md` into a new section of `AnalyzerReleases.Shipped.md`.
+- Set `PackageValidationBaselineVersion` in `Directory.Build.props` to the released version.
+- Bump `<Version>` in `Directory.Build.props`, which only sets the version of local and untagged CI builds.
 
 ## License
 

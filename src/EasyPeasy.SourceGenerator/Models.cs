@@ -34,6 +34,7 @@ internal sealed record MethodModel(
     string? ContentType,
     EquatableArray<HeaderModel> Headers,
     bool IsMultipart,
+    long? TimeoutTicks,
     EquatableArray<ParameterModel> Parameters);
 
 internal sealed record HeaderModel(string Name, string Value);
@@ -45,10 +46,20 @@ internal enum ParameterKind
     Header,
     Form,
     Body,
+    QueryObject,
     CancellationToken,
 }
 
-internal sealed record ParameterModel(string Identifier, string Type, ParameterKind Kind, string Key);
+internal sealed record ParameterModel(string Identifier, string Type, ParameterKind Kind, string Key)
+{
+    /// <summary>For a [QueryObject] parameter, the properties to send.</summary>
+    public EquatableArray<QueryPropertyModel> Properties { get; init; } = EquatableArray<QueryPropertyModel>.Empty;
+
+    /// <summary>For a [QueryObject] parameter, whether it can be null (and must be checked before reading properties).</summary>
+    public bool CanBeNull { get; init; }
+}
+
+internal sealed record QueryPropertyModel(string Key, string Accessor);
 
 /// <summary>A diagnostic stored without Roslyn symbols or syntax, so models stay cacheable.</summary>
 internal sealed record DiagnosticInfo(DiagnosticDescriptor Descriptor, LocationInfo? Location, EquatableArray<string> Arguments)

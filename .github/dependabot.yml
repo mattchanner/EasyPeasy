@@ -1,0 +1,26 @@
+version: 2
+updates:
+  # NuGet versions live in Directory.Packages.props (central package management).
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      test-dependencies:
+        patterns: ["xunit*", "Microsoft.NET.Test.Sdk"]
+      microsoft-extensions:
+        patterns: ["Microsoft.Extensions.*"]
+    ignore:
+      # The generator must build against a Roslyn no newer than the oldest supported SDK, and the
+      # public API analyzer no newer than the SDK in global.json. Update these by hand.
+      - dependency-name: Microsoft.CodeAnalysis.CSharp
+      - dependency-name: Microsoft.CodeAnalysis.Analyzers
+      - dependency-name: Microsoft.CodeAnalysis.PublicApiAnalyzers
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]

@@ -17,7 +17,7 @@ public sealed class ClientGenerator : IIncrementalGenerator
     {
         var interfaces = context.SyntaxProvider
             .CreateSyntaxProvider(
-                predicate: static (node, _) => node is InterfaceDeclarationSyntax,
+                predicate: static (node, _) => IsCandidate(node),
                 transform: static (syntaxContext, cancellationToken) =>
                     syntaxContext.SemanticModel.GetDeclaredSymbol(syntaxContext.Node, cancellationToken) is INamedTypeSymbol symbol
                         ? Parser.TryParse(symbol, syntaxContext.SemanticModel.Compilation, cancellationToken)
@@ -54,4 +54,18 @@ public sealed class ClientGenerator : IIncrementalGenerator
             }
         });
     }
+
+    /// <summary>
+    /// A syntax-only filter, so the semantic model is only consulted for interfaces that could be EasyPeasy
+    /// interfaces: ones that declare a method with attributes, or inherit another interface.
+    /// </summary>
+    /// <remarks>
+    /// <c>ForAttributeWithMetadataName</c> would be cheaper still, but it matches exact attribute types on the
+    /// annotated declaration, so it would miss interfaces that only inherit their methods (<c>IEmpty : IBase</c>)
+    /// and custom verbs that derive from <c>HttpMethodAttribute</c>.
+    /// </remarks>
+    internal static bool IsCandidate(SyntaxNode node) =>
+        node is InterfaceDeclarationSyntax declaration &&
+        (declaration.BaseList is not null ||
+         declaration.Members.Any(static member => member is MethodDeclarationSyntax { AttributeLists.Count: > 0 }));
 }

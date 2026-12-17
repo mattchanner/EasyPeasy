@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Text;
 using Microsoft.CodeAnalysis.CSharp;
 
@@ -6,8 +7,14 @@ namespace EasyPeasy.SourceGenerator;
 /// <summary>Writes the C# source for the generated clients.</summary>
 internal static class Emitter
 {
-    private const string GeneratedCode =
-        "[global::System.CodeDom.Compiler.GeneratedCode(\"EasyPeasy.SourceGenerator\", \"3.0.0\")]";
+    // The package version, without the "+commit" suffix that SourceLink adds to the informational version.
+    internal static readonly string Version =
+        (typeof(Emitter).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion
+            ?? typeof(Emitter).Assembly.GetName().Version?.ToString()
+            ?? "0.0.0").Split('+')[0];
+
+    private static readonly string GeneratedCode =
+        $"[global::System.CodeDom.Compiler.GeneratedCode(\"EasyPeasy.SourceGenerator\", {SymbolDisplay.FormatLiteral(Version, quote: true)})]";
 
     public static string Emit(string assemblyName, IReadOnlyList<InterfaceModel> interfaces)
     {
@@ -94,7 +101,41 @@ internal static class Emitter
         }
 
         builder.Append(", isMultipart: ").Append(method.IsMultipart ? "true" : "false");
+        if (method.TimeoutTicks is { } ticks)
+        {
+            builder.Append(", timeout: global::System.TimeSpan.FromTicks(")
+                .Append(ticks.ToString(System.Globalization.CultureInfo.InvariantCulture))
+                .Append("L)");
+        }
+
         builder.AppendLine(");");
+    }
+
+    private static void EmitQueryObject(StringBuilder builder, ParameterModel parameter, int index)
+    {
+        // Properties are read directly, so no reflection is involved and trimming keeps them.
+        string local = "__query" + index.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        string indent = "            ";
+        if (parameter.CanBeNull)
+        {
+            builder.AppendLine($"            if ({parameter.Identifier} is {{ }} {local})");
+            builder.AppendLine("            {");
+            indent = "                ";
+        }
+        else
+        {
+            builder.AppendLine($"            var {local} = {parameter.Identifier};");
+        }
+
+        foreach (var property in parameter.Properties)
+        {
+            builder.AppendLine($"{indent}__request.AddQueryParameter({Literal(property.Key)}, {local}.{property.Accessor});");
+        }
+
+        if (parameter.CanBeNull)
+        {
+            builder.AppendLine("            }");
+        }
     }
 
     private static void EmitMethod(StringBuilder builder, MethodModel method, int index)
@@ -105,6 +146,7 @@ internal static class Emitter
         builder.AppendLine($"            var __request = __context.CreateRequest(__template{index});");
 
         string cancellationToken = "default";
+        int queryObjects = 0;
         foreach (var parameter in method.Parameters)
         {
             string key = Literal(parameter.Key);
@@ -124,6 +166,9 @@ internal static class Emitter
                     break;
                 case ParameterKind.Body:
                     builder.AppendLine($"            __request.SetBody<{parameter.Type}>({parameter.Identifier});");
+                    break;
+                case ParameterKind.QueryObject:
+                    EmitQueryObject(builder, parameter, queryObjects++);
                     break;
                 case ParameterKind.CancellationToken:
                     cancellationToken = parameter.Identifier;

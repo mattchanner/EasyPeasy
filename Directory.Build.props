@@ -38,9 +38,21 @@
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PackageIcon>icon.png</PackageIcon>
+
+    <!-- Checks each package for compatibility problems when it is packed. After 3.0.0 is on NuGet, set
+         PackageValidationBaselineVersion to 3.0.0 so later 3.x packages are also checked against it. -->
+    <EnablePackageValidation>true</EnablePackageValidation>
+
+    <!-- RS0026/RS0027 (optional parameters on overloads) would forbid the existing, deliberate Create and AddEasyPeasyClient overloads. -->
+    <NoWarn>$(NoWarn);RS0026;RS0027</NoWarn>
   </PropertyGroup>
 
   <ItemGroup Condition="'$(IsShippingPackage)' == 'true'">
     <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" Visible="false" />
+    <None Include="$(MSBuildThisFileDirectory)assets/icon.png" Pack="true" PackagePath="\" Visible="false" />
+
+    <!-- Public API changes must be recorded in PublicAPI.Unshipped.txt (RS0016/RS0017 fail the build otherwise). -->
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" PrivateAssets="all" />
   </ItemGroup>
 </Project>
