@@ -262,8 +262,8 @@ for RS0016 adds them, or run `dotnet format analyzers --diagnostics RS0016`).
 
 Push a tag such as `v3.0.1`. CI packs that version (the tag is the version, not `Directory.Build.props`) and pushes it
 to NuGet with [trusted publishing](https://learn.microsoft.com/nuget/nuget-org/trusted-publishing). This needs a
-trusted publishing policy on nuget.org for this repository's `ci.yml`, and a `NUGET_USER` repository secret holding the
-nuget.org account name. After a release:
+trusted publishing policy on nuget.org for this repository's `ci.yml`, created by the nuget.org account named in the
+workflow's `NuGet/login` step. After a release:
 
 - Move the entries in each `PublicAPI.Unshipped.txt` into `PublicAPI.Shipped.txt`, and the rules in
   `AnalyzerReleases.Unshipped.md` into a new section of `AnalyzerReleases.Shipped.md`.
