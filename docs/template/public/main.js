@@ -7,8 +7,8 @@ export default {
     },
     {
       icon: 'box-seam',
-      href: 'https://www.nuget.org/packages/EasyPeasy',
-      title: 'EasyPeasy on NuGet'
+      href: 'https://www.nuget.org/packages/EasyPeasy.Client',
+      title: 'EasyPeasy.Client on NuGet'
     }
   ]
 }

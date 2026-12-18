@@ -2,6 +2,9 @@
 
   <PropertyGroup>
     <IsAotCompatible>true</IsAotCompatible>
+    <!-- Published as EasyPeasy.Client from 3.0.1: the EasyPeasy package ID belongs to a nuget.org account that can no
+         longer publish. The assembly and namespaces keep the EasyPeasy name. -->
+    <PackageId>EasyPeasy.Client</PackageId>
     <Description>Declare a REST API as a C# interface and get a typed HttpClient-based client, generated at compile time. Supports System.Text.Json, cancellation, streaming, multipart uploads and Native AOT.</Description>
   </PropertyGroup>
 

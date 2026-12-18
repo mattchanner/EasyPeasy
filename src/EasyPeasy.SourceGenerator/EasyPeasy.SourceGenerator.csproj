@@ -6,7 +6,7 @@
     <IsRoslynComponent>true</IsRoslynComponent>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
     <IncludeBuildOutput>false</IncludeBuildOutput>
-    <!-- The generator is packed inside the EasyPeasy package -->
+    <!-- The generator is packed inside the EasyPeasy.Client package -->
     <IsPackable>false</IsPackable>
     <AnalysisLevel>latest</AnalysisLevel>
   </PropertyGroup>

@@ -10,7 +10,7 @@
     <Deterministic>true</Deterministic>
     <IsPackable>false</IsPackable>
 
-    <Version>3.0.0</Version>
+    <Version>3.0.1</Version>
     <Authors>Matt Channer</Authors>
     <Company>Matt Channer</Company>
     <Copyright>Copyright © Matt Channer 2013-2026</Copyright>
@@ -26,7 +26,7 @@
   <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
   </PropertyGroup>
-  <!-- Libraries under src/ are NuGet packages, except the generator, which ships inside EasyPeasy. -->
+  <!-- Libraries under src/ are NuGet packages, except the generator, which ships inside EasyPeasy.Client. -->
   <PropertyGroup>
     <IsShippingPackage Condition="'$([System.IO.Path]::GetFileName($([System.IO.Path]::GetDirectoryName($(MSBuildProjectDirectory)))))' == 'src' and '$(MSBuildProjectName)' != 'EasyPeasy.SourceGenerator'">true</IsShippingPackage>
   </PropertyGroup>
@@ -40,8 +40,8 @@
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <PackageIcon>icon.png</PackageIcon>
 
-    <!-- Checks each package for compatibility problems when it is packed. After 3.0.0 is on NuGet, set
-         PackageValidationBaselineVersion to 3.0.0 so later 3.x packages are also checked against it. -->
+    <!-- Checks each package for compatibility problems when it is packed. After 3.0.1 is on NuGet, set
+         PackageValidationBaselineVersion to 3.0.1 so later 3.x packages are also checked against it. -->
     <EnablePackageValidation>true</EnablePackageValidation>
 
     <!-- RS0026/RS0027 (optional parameters on overloads) would forbid the existing, deliberate Create and AddEasyPeasyClient overloads. -->

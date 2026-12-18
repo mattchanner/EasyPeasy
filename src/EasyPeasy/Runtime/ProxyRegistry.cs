@@ -37,7 +37,7 @@ public static class ProxyRegistry
                 throw new EasyPeasyException(
                     $"No EasyPeasy client was generated for '{typeof(TInterface)}'. Clients are generated at compile time for " +
                     "interfaces whose methods have an HTTP method attribute such as [GET], in projects that reference the " +
-                    "EasyPeasy package. Check the build output for EasyPeasy (EP) diagnostics.");
+                    "EasyPeasy.Client package. Check the build output for EasyPeasy (EP) diagnostics.");
             }
         }
 
