@@ -150,18 +150,63 @@ article pre > code {
   line-height: 1.55;
 }
 
-article pre .hljs-keyword,
-article pre .hljs-built_in,
-article pre .hljs-type { color: var(--ep-pea-light); }
-article pre .hljs-string,
-article pre .hljs-attr { color: #f4c38b; }
-article pre .hljs-title,
-article pre .hljs-title.class_,
-article pre .hljs-title.function_ { color: var(--ep-mint); }
-article pre .hljs-comment { color: #8fb0a6; font-style: italic; }
-article pre .hljs-number,
-article pre .hljs-literal { color: var(--ep-blush); }
-article pre .hljs-meta { color: #c9d7c1; }
+/*
+ * Token colours for the dark shell panel. The panel is dark in both colour modes, but the template loads a
+ * light-background highlight.js theme in light mode (navy tags, dark red strings), so every token class is set
+ * here, with enough specificity to beat the theme in either mode. All pass WCAG AA against #1d3d38.
+ */
+[data-bs-theme] article pre code.hljs [class*="hljs-"] { color: inherit; background: none; }
+
+[data-bs-theme] article pre code.hljs .hljs-keyword,
+[data-bs-theme] article pre code.hljs .hljs-built_in,
+[data-bs-theme] article pre code.hljs .hljs-type,
+[data-bs-theme] article pre code.hljs .hljs-selector-tag,
+[data-bs-theme] article pre code.hljs .hljs-name,
+[data-bs-theme] article pre code.hljs .hljs-section { color: var(--ep-pea-light); }
+
+[data-bs-theme] article pre code.hljs .hljs-string,
+[data-bs-theme] article pre code.hljs .hljs-regexp,
+[data-bs-theme] article pre code.hljs .hljs-char.escape_,
+[data-bs-theme] article pre code.hljs .hljs-template-variable,
+[data-bs-theme] article pre code.hljs .hljs-addition { color: #f4c38b; }
+
+[data-bs-theme] article pre code.hljs .hljs-attr,
+[data-bs-theme] article pre code.hljs .hljs-attribute,
+[data-bs-theme] article pre code.hljs .hljs-property,
+[data-bs-theme] article pre code.hljs .hljs-selector-attr,
+[data-bs-theme] article pre code.hljs .hljs-selector-class,
+[data-bs-theme] article pre code.hljs .hljs-selector-id,
+[data-bs-theme] article pre code.hljs .hljs-variable,
+[data-bs-theme] article pre code.hljs .hljs-params { color: #a9d8f0; }
+
+[data-bs-theme] article pre code.hljs .hljs-title,
+[data-bs-theme] article pre code.hljs .hljs-title.class_,
+[data-bs-theme] article pre code.hljs .hljs-title.function_,
+[data-bs-theme] article pre code.hljs .hljs-function,
+[data-bs-theme] article pre code.hljs .hljs-class { color: var(--ep-mint); }
+
+[data-bs-theme] article pre code.hljs .hljs-number,
+[data-bs-theme] article pre code.hljs .hljs-literal,
+[data-bs-theme] article pre code.hljs .hljs-symbol,
+[data-bs-theme] article pre code.hljs .hljs-bullet,
+[data-bs-theme] article pre code.hljs .hljs-deletion { color: #ff9e9c; }
+
+[data-bs-theme] article pre code.hljs .hljs-comment,
+[data-bs-theme] article pre code.hljs .hljs-quote { color: #9cbcb2; font-style: italic; }
+
+[data-bs-theme] article pre code.hljs .hljs-tag,
+[data-bs-theme] article pre code.hljs .hljs-meta,
+[data-bs-theme] article pre code.hljs .hljs-meta .hljs-keyword,
+[data-bs-theme] article pre code.hljs .hljs-punctuation,
+[data-bs-theme] article pre code.hljs .hljs-operator,
+[data-bs-theme] article pre code.hljs .hljs-subst { color: #d3e0cb; }
+
+[data-bs-theme] article pre code.hljs .hljs-tag .hljs-name { color: var(--ep-pea-light); }
+[data-bs-theme] article pre code.hljs .hljs-tag .hljs-attr { color: #a9d8f0; }
+[data-bs-theme] article pre code.hljs .hljs-tag .hljs-string { color: #f4c38b; }
+
+[data-bs-theme] article pre code.hljs .hljs-emphasis { font-style: italic; }
+[data-bs-theme] article pre code.hljs .hljs-strong { font-weight: 700; }
 
 article pre .code-action {
   color: #c9d7c1;
