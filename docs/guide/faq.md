@@ -29,8 +29,8 @@ It appears under `obj/<configuration>/<framework>/generated/`. You can set break
 ## Why does `EasyPeasyClient.Create` say no client was generated?
 
 The interface has no method with an HTTP method attribute, or the generator reported an error for it and skipped it.
-Check the build output for `EP` diagnostics. The interface also has to be in a project that references the `EasyPeasy`
-package: the generator only sees interfaces in the project it runs in.
+Check the build output for `EP` diagnostics. The interface also has to be in a project that references the
+`EasyPeasy.Client` package: the generator only sees interfaces in the project it runs in.
 
 ## How do I download a file?
 
@@ -101,7 +101,14 @@ by the template, or `AddEasyPeasyClient`, so requests go through the browser's `
 
 ## Does it support .NET Framework or older .NET versions?
 
-No. EasyPeasy 3 targets .NET 10. The 0.2 releases on NuGet support .NET Framework, but are no longer maintained.
+No. EasyPeasy 3 targets .NET 10. The 0.2 releases of the old `EasyPeasy` package on NuGet support .NET Framework, but are no longer maintained.
+
+## Why is the package called `EasyPeasy.Client`?
+
+The `EasyPeasy` package ID on nuget.org belongs to an account that can no longer publish, so EasyPeasy 3 is published
+as `EasyPeasy.Client`. Only the package ID changed: the assembly is still `EasyPeasy.dll`, and the namespaces are
+still `EasyPeasy` and `EasyPeasy.Attributes`. The add-on packages keep their names. Use version 3.0.1 or later of the add-ons: their 3.0.0 versions depend
+on an `EasyPeasy` 3.0.0 package that was never published.
 
 ## Is it thread-safe?
 

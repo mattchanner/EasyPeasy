@@ -20,7 +20,7 @@ and EasyPeasy generates an `HttpClient`-based implementation at compile time.
 ## Installation
 
 ```
-dotnet add package EasyPeasy
+dotnet add package EasyPeasy.Client
 dotnet add package EasyPeasy.Extensions.DependencyInjection   # for IHttpClientFactory
 ```
 

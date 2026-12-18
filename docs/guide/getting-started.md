@@ -6,7 +6,7 @@ its parameters map onto the request, and a source generator writes the `HttpClie
 ## Install
 
 ```shell
-dotnet add package EasyPeasy
+dotnet add package EasyPeasy.Client
 ```
 
 If your app uses dependency injection (ASP.NET Core, worker services, or anything with `IServiceCollection`), add the
@@ -16,7 +16,7 @@ integration package as well:
 dotnet add package EasyPeasy.Extensions.DependencyInjection
 ```
 
-EasyPeasy targets .NET 10. The source generator ships inside the `EasyPeasy` package, so there is nothing else to
+EasyPeasy targets .NET 10. The source generator ships inside the `EasyPeasy.Client` package, so there is nothing else to
 install or configure.
 
 ## Describe the API

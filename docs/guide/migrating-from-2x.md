@@ -6,7 +6,8 @@ them while you build, and the custom plumbing of 2.x (interceptors, credentials,
 
 ## Step by step
 
-1. **Update the package** to 3.x and target .NET 10.
+1. **Change the package.** 3.x is published as `EasyPeasy.Client`: remove the `EasyPeasy` package reference, add
+   `EasyPeasy.Client`, and target .NET 10. Namespaces are unchanged (`EasyPeasy` and `EasyPeasy.Attributes`).
 2. **Build.** Problems in your interfaces now show up as build errors with an `EP` code, each linked to a page that
    explains the fix. The most common one after upgrading is [EP0005](../diagnostics/ep0005.md), for synchronous
    methods.
