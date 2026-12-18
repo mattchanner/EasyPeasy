@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The models both sides share, and the EasyPeasy interfaces that describe the API. -->
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);CA1515;CA1819</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\EasyPeasy\EasyPeasy.csproj" />
+    <!-- With the NuGet package the generator comes automatically; a project reference has to add it. -->
+    <ProjectReference Include="..\..\src\EasyPeasy.SourceGenerator\EasyPeasy.SourceGenerator.csproj"
+                      OutputItemType="Analyzer"
+                      ReferenceOutputAssembly="false" />
+  </ItemGroup>
+
+</Project>

@@ -75,6 +75,25 @@ public class GeneratorTests
     }
 
     [Fact]
+    public void Custom_http_methods_derive_from_HttpMethodAttribute()
+    {
+        // The example in docs/guide/defining-apis.md.
+        var result = GeneratorHarness.Run("""
+            public sealed class PROPFINDAttribute(string? path = null) : HttpMethodAttribute(path);
+
+            public interface IFilesApi
+            {
+                [PROPFIND("/files/{name}")]
+                Task<HttpResponseMessage> PropertiesAsync([PathParam] string name);
+            }
+            """);
+
+        Assert.Empty(result.GeneratorDiagnostics);
+        Assert.Empty(result.CompilationDiagnostics.Where(d => d.Severity >= DiagnosticSeverity.Warning));
+        Assert.Contains("new global::System.Net.Http.HttpMethod(\"PROPFIND\"), \"/files/{name}\"", result.GeneratedSource, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Generated_code_carries_the_generator_version()
     {
         var result = GeneratorHarness.Run("public interface IApi { [GET] Task A(); }");
@@ -143,6 +162,9 @@ public class GeneratorTests
         var diagnostic = Assert.Single(result.GeneratorDiagnostics);
         Assert.Equal(expectedId, diagnostic.Id);
         Assert.Equal(DiagnosticSeverity.Error, diagnostic.Severity);
+        Assert.Equal(
+            $"https://mattchanner.github.io/EasyPeasy/docs/diagnostics/ep{expectedId[2..]}.html",
+            diagnostic.Descriptor.HelpLinkUri);
         Assert.NotEqual(Location.None, diagnostic.Location);
         Assert.Null(result.GeneratedSource);
     }

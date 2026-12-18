@@ -168,3 +168,12 @@ testrunner/NUnit.Runners.2.6.4/license.txt
 
 testrunner/NUnit.Runners.2.6.4/NUnit.Runners.2.6.4.nupkg
 .vs/
+
+# DocFX output (built by the Website workflow)
+docs/_site/
+docs/api/*.yml
+docs/api/.manifest
+docs/obj/
+
+# Pages workflow output
+/_site/

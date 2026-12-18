@@ -1,0 +1,45 @@
+{
+  "$schema": "https://raw.githubusercontent.com/dotnet/docfx/main/schemas/docfx.schema.json",
+  "metadata": [
+    {
+      "src": [
+        {
+          "src": "../src",
+          "files": [
+            "EasyPeasy/EasyPeasy.csproj",
+            "EasyPeasy.Extensions.DependencyInjection/EasyPeasy.Extensions.DependencyInjection.csproj",
+            "EasyPeasy.Xml/EasyPeasy.Xml.csproj",
+            "EasyPeasy.SkiaSharp/EasyPeasy.SkiaSharp.csproj"
+          ]
+        }
+      ],
+      "dest": "api",
+      "filter": "filterConfig.yml",
+      "properties": { "Configuration": "Release" },
+      "enumSortOrder": "declaringOrder"
+    }
+  ],
+  "build": {
+    "content": [
+      { "files": [ "**/*.{md,yml}" ], "exclude": [ "_site/**", "template/**", "filterConfig.yml" ] }
+    ],
+    "resource": [
+      { "files": [ "images/**" ] }
+    ],
+    "output": "_site",
+    "template": [ "default", "modern", "template" ],
+    "globalMetadata": {
+      "_appName": "EasyPeasy",
+      "_appTitle": "EasyPeasy",
+      "_appLogoPath": "images/logo.svg",
+      "_appFaviconPath": "images/logo.svg",
+      "_appFooter": "EasyPeasy is MIT licensed. <a href=\"https://github.com/mattchanner/EasyPeasy\">Source on GitHub</a>",
+      "_enableSearch": true,
+      "_disableNextArticle": false,
+      "pdf": false
+    },
+    "sitemap": {
+      "baseUrl": "https://mattchanner.github.io/EasyPeasy/docs/"
+    }
+  }
+}
