@@ -1,0 +1,8 @@
+- name: Home
+  href: https://mattchanner.github.io/EasyPeasy/
+- name: Guide
+  href: guide/
+- name: Diagnostics
+  href: diagnostics/
+- name: API reference
+  href: api/

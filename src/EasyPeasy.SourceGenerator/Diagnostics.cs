@@ -86,6 +86,10 @@ internal static class Diagnostics
         "Query object has no readable properties",
         "Parameter '{0}' of '{1}' has [QueryObject], but its type '{2}' has no public readable properties to send. Use [QueryParam] for a single value.");
 
+    private const string HelpLinkBase = "https://mattchanner.github.io/EasyPeasy/docs/diagnostics/";
+
+    // EP0001 links to .../diagnostics/ep0001.html, so the error list in the IDE can open the page for each code.
     private static DiagnosticDescriptor Error(string id, string title, string message) =>
-        new(id, title, message, Category, DiagnosticSeverity.Error, isEnabledByDefault: true);
+        new(id, title, message, Category, DiagnosticSeverity.Error, isEnabledByDefault: true,
+            helpLinkUri: HelpLinkBase + "ep" + id.Substring(2) + ".html");
 }

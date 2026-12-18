@@ -1,0 +1,5 @@
+# EasyPeasy.Runtime is public only so generated code can call it; it is not part of the documented API.
+apiRules:
+- exclude:
+    uidRegex: ^EasyPeasy\.Runtime
+    type: Namespace
